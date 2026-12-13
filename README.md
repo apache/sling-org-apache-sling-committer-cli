@@ -109,9 +109,26 @@ To confirm the image contains the expected commands:
 
 After building, run the image with:
 
-    docker run --env-file=./docker-env apache/sling-committer-cli
+    ./run.sh
 
 This invocation produces a list of available commands.
+
+`run.sh` creates `~/.m2/repository` if needed and mounts it read-only at
+`/root/.m2/repository` in the container. The feature launcher reads cached Maven artifacts from
+this repository and stores new downloads in its writable cache at `/usr/share/sling-cli/artifacts`
+inside the container. The host repository is never modified by the container; new downloads
+are lost when the container is removed and are not shared with subsequent containers.
+Only the repository is mounted; `settings.xml` and `settings-security.xml` are not exposed to
+the container.
+
+For a direct Docker invocation, use the same mount:
+
+    mkdir -p "$HOME/.m2/repository"
+    docker run -it --env-file=./docker-env \
+        --volume "$HOME/.m2/repository:/root/.m2/repository:ro" \
+        apache/sling-committer-cli
+
+Omit the mount to keep using a container-local repository instead.
 
 ## Commands
 
