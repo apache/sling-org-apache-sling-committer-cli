@@ -12,4 +12,8 @@
 # and limitations under the License.
 # ----------------------------------------------------------------------------------------
 
-docker run -it --env-file=./docker-env apache/sling-committer-cli "$@"
+mkdir -p "$HOME/.m2/repository" || exit 1
+
+exec docker run -it --env-file=./docker-env \
+    --volume "$HOME/.m2/repository:/root/.m2/repository:ro" \
+    apache/sling-committer-cli "$@"
